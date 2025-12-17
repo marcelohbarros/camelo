@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-
 import os
 import pygame as pg
 from window import GRID_SIZE
