@@ -1,8 +1,7 @@
 import abc
 import pygame as pg
 from window import *
-from elements import Player
-from level import Level
+from level import *
 
 
 class GameObject(abc.ABC):
@@ -36,7 +35,7 @@ class Game(GameObject):
         self.clock = pg.time.Clock()
         self.initialized = True
         self.font_name = pg.font.match_font(FONT_NAME)
-        self.state = Menu(self)
+        self.state = Menu()
 
     def change_state(self, new_state):
         self.state = new_state
@@ -61,10 +60,6 @@ class Game(GameObject):
 
 class State(abc.ABC):
     @abc.abstractmethod
-    def __init__(self, game):
-        self.game = game
-
-    @abc.abstractmethod
     def handle_inputs(self, events):
         pass
 
@@ -85,30 +80,26 @@ class State(abc.ABC):
 
 
 class Menu(State):
-    def __init__(self, game):
-        super().__init__(game)
-
     def handle_inputs(self, events):
         for event in events:
             if event.type == pg.QUIT:
-                self.game.closed = True
+                game.closed = True
             if event.type == pg.KEYUP:
-                self.game.change_state(LevelState(self.game))
+                game.change_state(LevelState())
 
     def logic(self):
         pass
 
     def draw(self):
-        self.game.screen.fill(BLACK)
+        game.screen.fill(BLACK)
         self._draw_text(TITLE, 48, WHITE, WIDTH / 2, HEIGHT / 4)
         self._draw_text("Press any key to start", 22, WHITE, WIDTH / 2, HEIGHT * 3 / 4)
         self._draw_text("Arrow keys to move, Space to jump", 22, WHITE, WIDTH / 2, HEIGHT / 2)
 
 
 class LevelState(State):
-    def __init__(self, game):
-        super().__init__(game)
-        level = Level(self.game, '1.txt')
+    def __init__(self):
+        level = Level('1.txt')
         level.load()
 
         self.all_sprites = level.all_sprites
@@ -130,7 +121,7 @@ class LevelState(State):
     def handle_inputs(self, events):
         for event in events:
             if event.type == pg.QUIT:
-                self.game.closed = True
+                game.closed = True
         self.all_sprites.update(events, self.platforms)
 
     def logic(self):
@@ -155,29 +146,26 @@ class LevelState(State):
 
         # Player death
         if self.player.rect.top > HEIGHT:
-            self.game.change_state(GameOver(self.game))
+            game.change_state(GameOver())
 
     def draw(self):
-        self.game.screen.fill(LIGHT_BLUE)
-        self.all_sprites.draw(self.game.screen)
+        game.screen.fill(LIGHT_BLUE)
+        self.all_sprites.draw(game.screen)
 
 
 class GameOver(State):
-    def __init__(self, game):
-        super().__init__(game)
-
     def handle_inputs(self, events):
         for event in events:
             if event.type == pg.QUIT:
-                self.game.closed = True
+                game.closed = True
             if event.type == pg.KEYUP:
-                self.game.change_state(LevelState(self.game))
+                game.change_state(LevelState())
 
     def logic(self):
         pass
 
     def draw(self):
-        self.game.screen.fill(BLACK)
+        game.screen.fill(BLACK)
         self._draw_text("GAME OVER", 48, RED, WIDTH / 2, HEIGHT / 4)
         self._draw_text("Press any key to play again", 22, WHITE, WIDTH / 2, HEIGHT * 3 / 4)
 

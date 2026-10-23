@@ -1,7 +1,6 @@
-import abc
-
 import pygame as pg
 from window import GRID_SIZE, GREEN, BLUE, WIDTH, HEIGHT
+import game
 
 # --- Player Properties ---
 PLAYER_ACC = 0.5
@@ -9,15 +8,14 @@ PLAYER_FRICTION = -0.12
 PLAYER_GRAVITY = 0.8
 PLAYER_JUMP = 20
 
-
 class Player(pg.sprite.Sprite):
-    def __init__(self, game, x, y):
+    def __init__(self, x, y):
         super().__init__()
-        self.game = game
         # Sized to fit the grid cell
         self.image = pg.Surface((GRID_SIZE, GRID_SIZE))
         self.image.fill(GREEN)
         self.rect = self.image.get_rect()
+        self.game = game.game
         
         self.pos = pg.math.Vector2(x, y)
         self.vel = pg.math.Vector2(0, 0)

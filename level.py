@@ -2,11 +2,10 @@ import os
 import pygame as pg
 from window import GRID_SIZE
 from elements import Platform, Player
-import game
+from game import *
 
 class Level:
-    def __init__(self, game, file_name):
-        self.game = game
+    def __init__(self, file_name):
         self.layout = []
         self.platforms = pg.sprite.Group()
         self.all_sprites = pg.sprite.Group()
@@ -33,5 +32,5 @@ class Level:
                     player_pos_x = col_index * GRID_SIZE + (GRID_SIZE / 2)
                     player_pos_y = row_index * GRID_SIZE + GRID_SIZE
         
-        self.player = Player(self.game, player_pos_x, player_pos_y)
+        self.player = Player(player_pos_x, player_pos_y)
         self.all_sprites.add(self.player)
