@@ -98,8 +98,9 @@ class Menu(State):
 
 
 class LevelState(State):
-    def __init__(self):
-        level = Level('1.txt')
+    def __init__(self, level_number=1):
+        self.level_number = level_number
+        level = Level(f'{level_number}.txt')
         level.load()
 
         self.all_sprites = level.all_sprites
@@ -127,6 +128,13 @@ class LevelState(State):
         self.all_sprites.update(events, self.blocks, self.platforms)
 
     def logic(self):
+        if self.camera_x + self.player.pos.x + self.player.rect.width / 2 >= self.level_width:
+            if self.level_number < 5:
+                game.change_state(LevelState(self.level_number + 1))
+            else:
+                game.change_state(Victory())
+            return
+
         # Camera logic: scroll the world
         if self.player.rect.right >= WIDTH * 0.6:  # if player is past 60% of the screen
             if self.camera_x + WIDTH < self.level_width:
@@ -169,6 +177,23 @@ class GameOver(State):
     def draw(self):
         game.screen.fill(BLACK)
         self._draw_text("GAME OVER", 48, RED, WIDTH / 2, HEIGHT / 4)
+        self._draw_text("Press any key to play again", 22, WHITE, WIDTH / 2, HEIGHT * 3 / 4)
+
+
+class Victory(State):
+    def handle_inputs(self, events):
+        for event in events:
+            if event.type == pg.QUIT:
+                game.closed = True
+            if event.type == pg.KEYUP:
+                game.change_state(LevelState())
+
+    def logic(self):
+        pass
+
+    def draw(self):
+        game.screen.fill(BLACK)
+        self._draw_text("YOU WIN!", 48, WHITE, WIDTH / 2, HEIGHT / 4)
         self._draw_text("Press any key to play again", 22, WHITE, WIDTH / 2, HEIGHT * 3 / 4)
 
 

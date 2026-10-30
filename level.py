@@ -18,7 +18,7 @@ class Level:
         with open(level_path, 'r') as f:
             self.layout = [line.rstrip('\n\r') for line in f]
         
-        self.width = len(self.layout[0]) * GRID_SIZE
+        self.width = max(map(len, self.layout)) * GRID_SIZE
         self.height = len(self.layout) * GRID_SIZE
 
     def load(self):
