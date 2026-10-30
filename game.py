@@ -103,6 +103,7 @@ class LevelState(State):
         level.load()
 
         self.all_sprites = level.all_sprites
+        self.blocks = level.blocks
         self.platforms = level.platforms
         self.player = level.player
         self.level_width = level.width
@@ -114,15 +115,16 @@ class LevelState(State):
         initial_offset = max(0, min(initial_offset, self.level_width - WIDTH))
         
         self.player.pos.x -= initial_offset
-        for platform in self.platforms:
-            platform.rect.x -= initial_offset
+        for sprite in self.all_sprites:
+            if sprite != self.player:
+                sprite.rect.x -= initial_offset
         self.camera_x = initial_offset
 
     def handle_inputs(self, events):
         for event in events:
             if event.type == pg.QUIT:
                 game.closed = True
-        self.all_sprites.update(events, self.platforms)
+        self.all_sprites.update(events, self.blocks, self.platforms)
 
     def logic(self):
         # Camera logic: scroll the world

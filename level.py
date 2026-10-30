@@ -1,12 +1,13 @@
 import os
 import pygame as pg
 from window import GRID_SIZE
-from elements import Platform, Player
+from elements import Block, Platform, Player
 from game import *
 
 class Level:
     def __init__(self, file_name):
         self.layout = []
+        self.blocks = pg.sprite.Group()
         self.platforms = pg.sprite.Group()
         self.all_sprites = pg.sprite.Group()
         self.player = None
@@ -24,8 +25,12 @@ class Level:
         player_pos_x, player_pos_y = 0, 0
         for row_index, row in enumerate(self.layout):
             for col_index, tile in enumerate(row):
-                if tile == 'P':
-                    p = Platform(col_index * GRID_SIZE, row_index * GRID_SIZE, GRID_SIZE, GRID_SIZE)
+                if tile == 'B':
+                    b = Block(col_index * GRID_SIZE, row_index * GRID_SIZE, GRID_SIZE, GRID_SIZE)
+                    self.all_sprites.add(b)
+                    self.blocks.add(b)
+                elif tile == 'P':
+                    p = Platform(col_index * GRID_SIZE, row_index * GRID_SIZE, GRID_SIZE, GRID_SIZE/4)
                     self.all_sprites.add(p)
                     self.platforms.add(p)
                 elif tile == '@':
